@@ -1,0 +1,436 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "ParamStrapSway",
+			"GroupId": "",
+			"Name": "带子摆动"
+		},
+		{
+			"Id": "ParamEarSway",
+			"GroupId": "",
+			"Name": "兽耳摆动"
+		},
+		{
+			"Id": "ParamAngleX",
+			"GroupId": "ParamGroupFace",
+			"Name": "角度 X"
+		},
+		{
+			"Id": "ParamAngleY",
+			"GroupId": "ParamGroupFace",
+			"Name": "角度 Y"
+		},
+		{
+			"Id": "ParamAngleZ",
+			"GroupId": "ParamGroupFace",
+			"Name": "角度 Z"
+		},
+		{
+			"Id": "ParamEyeLOpen",
+			"GroupId": "ParamGroupEyes",
+			"Name": "左眼开合"
+		},
+		{
+			"Id": "ParamEyeROpen",
+			"GroupId": "ParamGroupEyes",
+			"Name": "右眼开合"
+		},
+		{
+			"Id": "ParamEyeBallX",
+			"GroupId": "ParamGroupEyes",
+			"Name": "眼球 X"
+		},
+		{
+			"Id": "ParamEyeBallY",
+			"GroupId": "ParamGroupEyes",
+			"Name": "眼球 Y"
+		},
+		{
+			"Id": "ParamEyeBallForm",
+			"GroupId": "ParamGroupEyes",
+			"Name": "果冻眼"
+		},
+		{
+			"Id": "ParamBrowLY",
+			"GroupId": "ParamGroupBrows",
+			"Name": "左眉 Y"
+		},
+		{
+			"Id": "ParamBrowRY",
+			"GroupId": "ParamGroupBrows",
+			"Name": "右眉 Y"
+		},
+		{
+			"Id": "ParamMouthForm",
+			"GroupId": "ParamGroupMouth",
+			"Name": "嘴型"
+		},
+		{
+			"Id": "ParamMouthOpenY",
+			"GroupId": "ParamGroupMouth",
+			"Name": "嘴巴开合"
+		},
+		{
+			"Id": "ParamBodyAngleX",
+			"GroupId": "ParamGroupBody",
+			"Name": "身体角度 X"
+		},
+		{
+			"Id": "ParamBodyAngleY",
+			"GroupId": "ParamGroupBody",
+			"Name": "身体角度 Y"
+		},
+		{
+			"Id": "ParamBodyAngleZ",
+			"GroupId": "ParamGroupBody",
+			"Name": "身体角度 Z"
+		},
+		{
+			"Id": "ParamBodyLean",
+			"GroupId": "ParamGroupBody",
+			"Name": "身体前后倾"
+		},
+		{
+			"Id": "ParamProportion",
+			"GroupId": "ParamGroupBody",
+			"Name": "大小变（头身比）"
+		},
+		{
+			"Id": "ParamBreath",
+			"GroupId": "ParamGroupBody",
+			"Name": "呼吸"
+		},
+		{
+			"Id": "ParamSimpresettrousers_1",
+			"GroupId": "ParamGroupPhysics",
+			"Name": "裤子（预设） 1"
+		},
+		{
+			"Id": "ParamSimpresettrousers_2",
+			"GroupId": "ParamGroupPhysics",
+			"Name": "裤子（预设） 2"
+		},
+		{
+			"Id": "ParamSimpresettrousers_Y",
+			"GroupId": "ParamGroupPhysics",
+			"Name": "裤子（预设） Y"
+		},
+		{
+			"Id": "ParamHairFront",
+			"GroupId": "ParamGroupPhysics",
+			"Name": "前发摆动"
+		},
+		{
+			"Id": "ParamHairBack",
+			"GroupId": "ParamGroupPhysics",
+			"Name": "后发摆动"
+		}
+	],
+	"ParameterGroups": [
+		{
+			"Id": "ParamGroupFace",
+			"GroupId": "",
+			"Name": "面部"
+		},
+		{
+			"Id": "ParamGroupEyes",
+			"GroupId": "",
+			"Name": "眼睛"
+		},
+		{
+			"Id": "ParamGroupBrows",
+			"GroupId": "",
+			"Name": "眉毛"
+		},
+		{
+			"Id": "ParamGroupMouth",
+			"GroupId": "",
+			"Name": "嘴巴"
+		},
+		{
+			"Id": "ParamGroupBody",
+			"GroupId": "",
+			"Name": "身体"
+		},
+		{
+			"Id": "ParamGroupPhysics",
+			"GroupId": "",
+			"Name": "物理"
+		}
+	],
+	"Parts": [
+		{
+			"Id": "PartHead",
+			"Name": "头部"
+		},
+		{
+			"Id": "PartHairBack",
+			"Name": "后发"
+		},
+		{
+			"Id": "PartFace",
+			"Name": "面部"
+		},
+		{
+			"Id": "PartHairFront",
+			"Name": "前发"
+		},
+		{
+			"Id": "PartHeadAccessories",
+			"Name": "头部附件"
+		},
+		{
+			"Id": "PartExtra",
+			"Name": "附加物"
+		},
+		{
+			"Id": "PartBody",
+			"Name": "身体"
+		}
+	],
+	"CombinedParameters": [
+		[
+			"ParamAngleX",
+			"ParamAngleY"
+		],
+		[
+			"ParamEyeBallX",
+			"ParamEyeBallY"
+		],
+		[
+			"ParamBodyAngleX",
+			"ParamBodyAngleY"
+		]
+	],
+	"Drawables": [
+		{
+			"Id": "ArtMeshLayerR",
+			"Name": "右配饰"
+		},
+		{
+			"Id": "ArtMeshLayerL",
+			"Name": "左配饰"
+		},
+		{
+			"Id": "ArtMeshEyebrowL",
+			"Name": "眉毛左"
+		},
+		{
+			"Id": "ArtMeshEyebrowR",
+			"Name": "眉毛右"
+		},
+		{
+			"Id": "ArtMeshLayer",
+			"Name": "中发"
+		},
+		{
+			"Id": "ArtMeshLayerR2",
+			"Name": "右发"
+		},
+		{
+			"Id": "ArtMeshBackHair",
+			"Name": "马尾"
+		},
+		{
+			"Id": "ArtMeshLayerL2",
+			"Name": "左发"
+		},
+		{
+			"Id": "ArtMeshEarsL",
+			"Name": "左耳"
+		},
+		{
+			"Id": "ArtMeshEarsR",
+			"Name": "右耳"
+		},
+		{
+			"Id": "ArtMeshLayerL3",
+			"Name": "上眼皮左"
+		},
+		{
+			"Id": "ArtMeshLayerR3",
+			"Name": "上眼皮右"
+		},
+		{
+			"Id": "ArtMeshLayerL4",
+			"Name": "下眼皮左"
+		},
+		{
+			"Id": "ArtMeshLayerR4",
+			"Name": "下眼皮右"
+		},
+		{
+			"Id": "ArtMeshEyelashL",
+			"Name": "上睫毛左"
+		},
+		{
+			"Id": "ArtMeshEyelashR",
+			"Name": "上睫毛右"
+		},
+		{
+			"Id": "ArtMeshLayerL5",
+			"Name": "侧睫毛左"
+		},
+		{
+			"Id": "ArtMeshLayerR5",
+			"Name": "侧睫毛右"
+		},
+		{
+			"Id": "ArtMeshIridesL",
+			"Name": "高光左"
+		},
+		{
+			"Id": "ArtMeshIridesR",
+			"Name": "高光右"
+		},
+		{
+			"Id": "ArtMeshLayer3",
+			"Name": "眼珠瞳孔分层_0002_Na"
+		},
+		{
+			"Id": "ArtMeshLayer4",
+			"Name": "眼珠瞳孔分层_0000_＋"
+		},
+		{
+			"Id": "ArtMeshLayerL6",
+			"Name": "眼珠瞳孔分层_0001_眼珠左"
+		},
+		{
+			"Id": "ArtMeshLayerR6",
+			"Name": "眼珠瞳孔分层_0003_眼珠右"
+		},
+		{
+			"Id": "ArtMeshEyewhiteL",
+			"Name": "眼白左"
+		},
+		{
+			"Id": "ArtMeshEyewhiteR",
+			"Name": "眼白右"
+		},
+		{
+			"Id": "ArtMeshNose",
+			"Name": "鼻子"
+		},
+		{
+			"Id": "ArtMeshLayer5",
+			"Name": "嘴上"
+		},
+		{
+			"Id": "ArtMeshLayer6",
+			"Name": "嘴下"
+		},
+		{
+			"Id": "ArtMeshLayer7",
+			"Name": "虎牙"
+		},
+		{
+			"Id": "ArtMeshTongue",
+			"Name": "舌头"
+		},
+		{
+			"Id": "ArtMeshLayer8",
+			"Name": "嘴内"
+		},
+		{
+			"Id": "ArtMeshFace",
+			"Name": "脸部"
+		},
+		{
+			"Id": "ArtMeshLayer9",
+			"Name": "兜帽前"
+		},
+		{
+			"Id": "ArtMeshLayer10",
+			"Name": "内衬前"
+		},
+		{
+			"Id": "ArtMeshNeck",
+			"Name": "脖子"
+		},
+		{
+			"Id": "ArtMeshLayer11",
+			"Name": "内衬后"
+		},
+		{
+			"Id": "ArtMeshLayer12",
+			"Name": "兜帽后"
+		},
+		{
+			"Id": "ArtMeshLayerR7",
+			"Name": "部件右"
+		},
+		{
+			"Id": "ArtMeshLayerR8",
+			"Name": "带子右"
+		},
+		{
+			"Id": "ArtMeshLayerL7",
+			"Name": "部件左"
+		},
+		{
+			"Id": "ArtMeshLayerL8",
+			"Name": "带子左"
+		},
+		{
+			"Id": "ArtMeshLayerL9",
+			"Name": "小臂左"
+		},
+		{
+			"Id": "ArtMeshLayerL10",
+			"Name": "大臂左"
+		},
+		{
+			"Id": "ArtMeshLayerR9",
+			"Name": "小臂右"
+		},
+		{
+			"Id": "ArtMeshLayerR10",
+			"Name": "大臂右"
+		},
+		{
+			"Id": "ArtMeshLayer13",
+			"Name": "卫衣"
+		},
+		{
+			"Id": "ArtMeshBackHair2",
+			"Name": "后发"
+		},
+		{
+			"Id": "ArtMeshBottomwear",
+			"Name": "裤子"
+		},
+		{
+			"Id": "ArtMeshLayerR11",
+			"Name": "右袜套前"
+		},
+		{
+			"Id": "ArtMeshLayerL11",
+			"Name": "左袜套前"
+		},
+		{
+			"Id": "ArtMeshLegwearR",
+			"Name": "右腿"
+		},
+		{
+			"Id": "ArtMeshLegwearL",
+			"Name": "左腿"
+		},
+		{
+			"Id": "ArtMeshLayerR12",
+			"Name": "右袜套后"
+		},
+		{
+			"Id": "ArtMeshLayerL12",
+			"Name": "左袜套后"
+		},
+		{
+			"Id": "ArtMeshFootwearL",
+			"Name": "鞋子左"
+		},
+		{
+			"Id": "ArtMeshFootwearR",
+			"Name": "鞋子右"
+		}
+	]
+}

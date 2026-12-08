@@ -1,18 +1,32 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { fileURLToPath, URL } from "node:url";
+
+const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
-  root: 'src/renderer',
-  base: './',
   plugins: [react()],
-  build: {
-    outDir: '../../out/renderer',
-    emptyOutDir: true,
-    target: 'chrome130',
-    assetsInlineLimit: 0
+  publicDir: "src/public",
+  resolve: {
+    alias: {
+      "@inject/public": fileURLToPath(new URL("./inject/public", import.meta.url)),
+      "@inject/private": fileURLToPath(new URL("./inject/private", import.meta.url))
+    }
   },
+  clearScreen: false,
   server: {
-    port: 5273,
-    strictPort: true
+    port: 1420,
+    strictPort: true,
+    host: host || false,
+    hmr: host
+      ? {
+          protocol: "ws",
+          host,
+          port: 1421
+        }
+      : undefined,
+    watch: {
+      ignored: ["**/src-tauri/**"]
+    }
   }
-})
+});

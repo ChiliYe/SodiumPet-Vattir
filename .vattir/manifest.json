@@ -1,0 +1,69 @@
+{
+  "version": "0.1.0",
+  "files": {
+    ".gitignore": "27bf3a5b51a1f08df4498917c2e6da186f51f1e1f3040d4198e99ac7cd646d32",
+    "index.html": "fcd2d553dc234f55b40c9c8d7e8b51779d138335efaf75078383a549a90dbc3a",
+    "inject/public/example.ts": "95b272ceef3c792cef19008c7ccea6800f9cf7e79df89b6d2b0f9beaa39f3cfa",
+    "inject/public/i18n/en-US/common.ts": "9011f27cd32f3d8fb2f4850e28fa97c94e29acad13c71d6ce3cc1fcb87023472",
+    "inject/public/i18n/zh-CN/common.ts": "70f10d13bb0045effba17619b02f144b0b1c31bc40cc4704bd3aa5ec717072e8",
+    "inject/public/README.md": "ac366b37b52a0338006a9e2ad6656bc01779e979c1f0498a6dc18bcc563b36c7",
+    "inject/private/README.md": "4a41317363092a3322f97a1939c443f48967fd2b14b9bcc22f4807a2045ca7a9",
+    "resources/example.txt": "8b3ac3c2ad4a43ef7139947d83fe11b7894279bed5a7ac1d76345108ffa38168",
+    "resources/i18n/en-US/common.ts": "1a0e900152be2ca9200611c62101ca77e048fb5196931e3e0312a1068041e050",
+    "resources/i18n/zh-CN/common.ts": "6908eb414c33cbcf6752572af0f2b75141d59e56c3283089ae76c446944d3fa0",
+    "resources/README.md": "db814c0245d0784db4b1abee9641f8a585fb28f64caea24306e1b2d3f665bdf1",
+    "src/lib/i18n/index.ts": "da653949ca051eaf832b998fa1700e990ef0f7d52b2d8cf6b047260311e5ecaf",
+    "src/lib/i18n/README.md": "6c4682da560082b018a0b5a8e8834a0ad170cabcb3dc43796bea33aa7e15a3ad",
+    "src/lib/index.ts": "0d2c030a5d89e7070ee5489c9eceebcbe6cfdc8f478f9121ea06e303906e9da1",
+    "src/lib/injections/index.ts": "84708d1b07912461fed1f20f728648c16eada73edb39992ca5a71d6c1f296085",
+    "src/lib/log/index.ts": "8533fa7838163e5895da1170ff72ae2faa05434c2c9bd405023c42ec5d304369",
+    "src/lib/log/providers/tauri.ts": "f1283eaf38dcd4b69c59a768b6d53a95ab621a8b4c669ea2f03e0671bd1f6bce",
+    "src/lib/log/providers/web.ts": "d45641efb8ae7e37b38921bf952acb10ca9a680e2a520fe7670741058c125aba",
+    "src/lib/log/register-default.ts": "1c3854b1c0b4382cf8e9b71c2a101a465b9ac57dcd14bea31494daebdd186c5e",
+    "src/lib/README.md": "779a137b789548d4129701b2a0b9d5330013735694df4806a45c188d9b32ed32",
+    "src/lib/types/i18n.ts": "fc18627211a9401def87d188c8af881a2c788903fa7342a7b35be114f2fbdb4c",
+    "src/lib/types/injection.ts": "8c96964c32be5aedd54327b1ba9e295189c6f30a9b5de15ed9d815c16e9dfbc4",
+    "src/lib/types/log.ts": "6f9fed5d22914e9dab0a15ff52f14654ef97427abacf4c0f3d104d5098c5fddb",
+    "src/lib/types/README.md": "9c843755b1c3059206afa53acb7a767c266c0f6d7ffe1563b42a2ac43b7e173e",
+    "src/main.ts": "ef6f8c693217c0acb58edf5c9606eb1eaff0cffd819a181dbd0e5ae4e6369a88",
+    "src/style.css": "556d9c8f0a210f9195186ee36e196dd937c9c1c416a53ad84f4164f7be5c347b",
+    "src-tauri/build.rs": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f",
+    "src-tauri/capabilities/default.json": "b0dc063014821675f052af00e58b0ea3edc522aa91c947162705737181917ad9",
+    "src-tauri/Cargo.lock": "8ccc18f6077bf48178a0b3c6e15965efc3f0c1e052f673141f197c6d5d23f720",
+    "src-tauri/Cargo.toml": "bf3e7e52f4a082a7fcc2319a6f88190defa35a467eed1089124e056c8df8beb6",
+    "src-tauri/lib/log/mod.rs": "d6e046c02867dc39cc2bed8fb02e8fa05945085a1d1c341fb981e9d82945a12e",
+    "src-tauri/lib/mod.rs": "01eea29713a04f8be76b6c660144f806d57e093df892d8c7d31fac5fe0e61a6a",
+    "src-tauri/lib/README.md": "6976ec031d8b8540dd73c7e64aa496fff261d4e980402f5e186d4792df5c3f05",
+    "src-tauri/lib/resources/mod.rs": "14b2b162ea9358f9e30033ca488f1503b4a5de20d4034da6daa5fc9721b535c1",
+    "src-tauri/lib/types/log.rs": "7f973dda0cb75a2c050e1274313f3f3b0ed77ea6280063e8f54d85b8739a692a",
+    "src-tauri/lib/types/mod.rs": "66d5728630cfffdc4501075fb128bad93835984d6a5a2aa47d7f2cbf6374ede2",
+    "src-tauri/src/lib.rs": "db28b0f8a1e350754ca5205603cfd2d9d24ef975b5b1dd61bdfaf2062e311fe9",
+    "src-tauri/src/main.rs": "7cf81de29b171e69aa32ba9b766567ba4161302fae998541af8e4c9dd4b26aee",
+    "src-tauri/tauri.conf.json": "1e2bab034de9c36a0d451d69b4bc2c674e6127a091ab313d4aa620f0c4701e58",
+    "tsconfig.json": "a75ced78b8e0db5a13501e0b4636855609eea0bd647a051fcad571a440da9a8b",
+    "vite.config.ts": "e486c26614a78e9681abf861f8c8aa0b782e03bdf9b9e9a53fd74d4da9536d64"
+  },
+  "package": {
+    "scripts": {
+      "dev": "vite",
+      "build": "tsc && vite build",
+      "preview": "vite preview",
+      "tauri": "tauri"
+    },
+    "dependencies": {
+      "@tauri-apps/api": "^2.13.0",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1"
+    },
+    "devDependencies": {
+      "@tauri-apps/cli": "^2.13.0",
+      "@types/node": "^22.0.0",
+      "@types/react": "^19.0.0",
+      "@types/react-dom": "^19.0.0",
+      "@vitejs/plugin-react": "^6.3.0",
+      "typescript": "^5.9.0",
+      "vattir": "npm:@chilis/vattir@^0.1.0",
+      "vite": "^8.4.0"
+    }
+  }
+}

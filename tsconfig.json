@@ -1,17 +1,36 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "useDefineForClassFields": true,
     "module": "ESNext",
-    "moduleResolution": "bundler",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
+    "types": [
+      "vite/client",
+      "node"
+    ],
+    "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
     "isolatedModules": true,
-    "types": ["vite/client"]
+    "resolveJsonModule": true,
+    "paths": {
+      "@inject/public/*": [
+        "./inject/public/*"
+      ],
+      "@inject/private/*": [
+        "./inject/private/*"
+      ]
+    }
   },
-  "include": ["src/renderer/src/**/*.ts", "src/renderer/src/**/*.tsx", "src/shared/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests",
+    "resources/i18n",
+    "inject/public/i18n",
+    "inject/private/i18n",
+    "vite.config.ts"
+  ]
 }

@@ -23,3 +23,7 @@ release/shot-*.png
 # 临时打包输出
 /release-new/
 /release-*/
+
+# Vattir / Tauri
+/src-tauri/target/
+/dist/

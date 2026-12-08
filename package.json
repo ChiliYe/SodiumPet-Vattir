@@ -1,139 +1,32 @@
 {
-  "name": "xiaona-pet",
+  "name": "xiaona-pet-vattir",
   "version": "0.2.5",
   "private": true,
-  "description": "小钠 · 化学元素拟人 Live2D 桌宠（Windows / Linux / macOS）",
-  "main": "out/main/index.js",
+  "type": "module",
   "scripts": {
-    "build:main": "tsc -p tsconfig.main.json",
-    "build:renderer": "vite build",
-    "build": "npm run build:main && npm run build:renderer",
-    "start": "electron .",
-    "dev": "node scripts/dev.mjs",
-    "test:path": "node test/path-guard.test.mjs",
-    "test:ipc": "node test/ipc-guard.test.mjs",
-    "test": "npm run build:main && npm run test:path && npm run test:ipc",
-    "pack": "electron-builder --win dir --x64 && node scripts/set-exe-meta.mjs",
-    "dist:win": "npm run pack && node scripts/make-zip.mjs",
-    "dist:linux": "electron-builder --linux AppImage deb --x64",
-    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64",
-    "postinstall": "node scripts/ensure-electron.mjs",
-    "dist:nsis": "npm run pack && node scripts/make-zip.mjs && electron-builder --win nsis --x64 --prepackaged release/win-unpacked"
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
+    "@tauri-apps/plugin-global-shortcut": "^2.4.1",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "electron": "^45.6.0",
-    "electron-builder": "^24.13.3",
-    "live2dcubismcore": "^1.0.2",
-    "pixi-live2d-display": "0.4.0",
-    "pixi.js": "6.5.10",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "typescript": "^5.9.0",
+    "vattir": "npm:@chilis/vattir@^0.1.0",
     "vite": "^8.4.0"
-  },
-  "author": "EL-Cross-Lab",
-  "license": "MIT",
-  "build": {
-    "appId": "lab.elcross.sodiumpet",
-    "productName": "SodiumPet",
-    "copyright": "MIT License",
-    "directories": {
-      "output": "release",
-      "buildResources": "assets"
-    },
-    "electronDist": "node_modules/electron/dist",
-    "files": [
-      "out/**/*",
-      "package.json",
-      "!**/node_modules/**"
-    ],
-    "asar": true,
-    "extraFiles": [
-      {
-        "from": "docs/小钠人设.md",
-        "to": "小钠人设.md"
-      }
-    ],
-    "extraResources": [
-      {
-        "from": "assets/skins",
-        "to": "skins"
-      },
-      {
-        "from": "assets/lib",
-        "to": "lib"
-      },
-      {
-        "from": "assets/stickers",
-        "to": "stickers"
-      }
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "zip",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "assets/app.ico",
-      "signAndEditExecutable": false
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "deb",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "assets/icon.png",
-      "category": "Utility",
-      "maintainer": "Tian_XiaRi"
-    },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "icon": "assets/icon.png",
-      "category": "public.app-category.entertainment"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "SodiumPet",
-      "artifactName": "SodiumPet-${version}-setup.${ext}",
-      "deleteAppDataOnUninstall": false,
-      "include": "build/installer.nsh"
-    }
   }
 }

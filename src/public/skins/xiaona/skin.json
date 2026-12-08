@@ -1,0 +1,32 @@
+{
+  "id": "xiaona",
+  "name": "小钠",
+  "version": "0.1.0",
+  "author": "Tian_XiaRi",
+  "avatar": {
+    "type": "live2d",
+    "entry": "model.model3.json",
+    "scale": 0.133,
+    "calibration": {
+      "scale": 0.133,
+      "centerX": 1328,
+      "bottom": 3417,
+      "refHeight": 470
+    }
+  },
+  "motions": {
+    "idle": "Idle",
+    "blink": "Blink",
+    "nod": "Nod",
+    "shake": "Shake"
+  },
+  "expressions": {
+    "neutral": null,
+    "happy": "微笑",
+    "sad": "悲伤",
+    "angry": "生气",
+    "surprised": "惊讶"
+  },
+  "lipsync": "LipSync",
+  "flavor": "chemistry"
+}

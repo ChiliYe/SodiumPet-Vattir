@@ -238,6 +238,7 @@ export interface JobDef {
   id: string
   icon?: string
   name: string
+  nameNormal?: string
   kind: 'work' | 'study' | 'play'
   minutes: number
   mood: number

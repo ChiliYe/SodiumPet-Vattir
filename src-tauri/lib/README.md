@@ -11,7 +11,7 @@ use crate::lib::types::log::LogState;
 应用二进制入口等独立 crate 可通过 crate 名称导入：
 
 ```rust
-use vattir_lib::lib::resources::read_resource;
+use sodiumpet_lib::lib::resources::read_resource;
 ```
 
 ## 目录约定

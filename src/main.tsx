@@ -13,7 +13,14 @@ import Lyric from './lyric/Lyric'
 import { applyCatalog } from './shared/catalog'
 import { ITEMS, JOBS } from './shared/petState'
 import { mergeCatalog, type ModFile } from './shared/mod'
+import { ensureResources, i18n, installDesktopApi, logError, openLogFile, registerDefaultLogProvider, resolveDataUrl, runInjections } from './lib'
 import './style.css'
+
+const rootElement = document.querySelector<HTMLDivElement>('#root')
+if (!rootElement) {
+  throw new Error('React root element #root was not found.')
+}
+const root: HTMLDivElement = rootElement
 
 const view = new URLSearchParams(window.location.search).get('view')
 document.body.dataset.view = view ?? 'pet'
@@ -32,8 +39,15 @@ function pick(): React.ReactElement {
 }
 
 async function boot(): Promise<void> {
+  registerDefaultLogProvider()
+  await installDesktopApi()
+  await ensureResources()
+  await i18n.init()
+
   try {
-    const r = await fetch('/catalog.json')
+    const catalogUrl = await resolveDataUrl('catalog.json')
+    const r = await fetch(catalogUrl)
+      .catch(() => fetch('./catalog.json'))
     if (r.ok) applyCatalog(await r.json())
   } catch {
     /* 没有自定义目录就用内置数据 */
@@ -47,7 +61,8 @@ async function boot(): Promise<void> {
     }
     for (const f of mods) {
       try {
-        const res = await fetch('/mods/' + encodeURIComponent(f))
+        const modUrl = await resolveDataUrl('mods/' + encodeURIComponent(f))
+        const res = await fetch(modUrl).catch(() => fetch('./mods/' + encodeURIComponent(f)))
         if (!res.ok) continue
         const mod = (await res.json()) as ModFile
         base = mergeCatalog(base, mod)
@@ -62,9 +77,23 @@ async function boot(): Promise<void> {
   } catch {
     /* 忽略 */
   }
-  createRoot(document.getElementById('root')!).render(
+
+  await runInjections({ app: root })
+
+  createRoot(root).render(
     <React.StrictMode>{pick()}</React.StrictMode>
   )
 }
 
-void boot()
+void boot().catch(async (error: unknown) => {
+  root.replaceChildren(document.createTextNode('小钠启动失败，请查看日志。'))
+
+  try {
+    const logger = await openLogFile()
+    await logger.error(
+      `Vattir application initialization failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}`
+    )
+  } catch {
+    await logError('Could not write the startup error to the Vattir log.')
+  }
+})

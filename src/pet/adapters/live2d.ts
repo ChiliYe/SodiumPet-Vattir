@@ -1,4 +1,5 @@
 ﻿import type { AvatarAdapter, AvatarContext } from '../types'
+import { logNote, logWarn } from '../../lib/log'
 
 /**
  * Live2D（Cubism 4/5）渲染器。
@@ -22,7 +23,7 @@ export class Live2DAdapter implements AvatarAdapter {
     this.host = host
 
     // Cubism Core 必须先于 live2d 插件加载
-    await loadScriptOnce('/lib/live2dcubismcore.min.js')
+    await loadScriptOnce('./lib/live2dcubismcore.min.js')
 
     const PIXI = await import('pixi.js')
     const { Live2DModel } = await import('pixi-live2d-display/cubism4')
@@ -69,9 +70,7 @@ export class Live2DAdapter implements AvatarAdapter {
 
     this.layout()
 
-    console.log(
-      `[live2d] loaded canvas=${this.baseSize.w}x${this.baseSize.h}`
-    )
+    void logNote(`[live2d] loaded canvas=${this.baseSize.w}x${this.baseSize.h}`)
 
     // 调试钩子：运行时改缩放
     ;(window as any).__pet = {
@@ -80,7 +79,7 @@ export class Live2DAdapter implements AvatarAdapter {
         this.model.scale.set(s)
         this.model.x = width / 2 - cx * s
         this.model.y = height - bottom * s
-        console.log('[debug] fit ->', s, this.model.x.toFixed(0), this.model.y.toFixed(0))
+        void logNote(`[live2d] debug fit -> ${s} x=${this.model.x.toFixed(0)} y=${this.model.y.toFixed(0)}`)
       },
       play: (m: string) => this.play(m),
       expression: (e: string | null) => this.expression(e)
@@ -116,7 +115,7 @@ export class Live2DAdapter implements AvatarAdapter {
 
     if (this.lastLayout.scale !== scale || this.lastLayout.h !== height) {
       this.lastLayout = { scale, h: height }
-      console.log(`[live2d] layout scale=${scale.toFixed(4)} h=${height} w=${width}`)
+      void logNote(`[live2d] layout scale=${scale.toFixed(4)} h=${height} w=${width}`)
     }
   }
 
@@ -131,7 +130,7 @@ export class Live2DAdapter implements AvatarAdapter {
     try {
       await this.model?.motion(group, 0, 3)
     } catch (err) {
-      console.warn(`[live2d] 动作播放失败：${group}`, err)
+      void logWarn(`[live2d] 动作播放失败：${group}: ${err instanceof Error ? err.stack ?? err.message : String(err)}`)
     }
   }
 
@@ -141,7 +140,7 @@ export class Live2DAdapter implements AvatarAdapter {
       if (target) this.model?.expression(target)
       else this.model?.expression()
     } catch (err) {
-      console.warn('[live2d] 表情切换失败', err)
+      void logWarn(`[live2d] 表情切换失败: ${err instanceof Error ? err.stack ?? err.message : String(err)}`)
     }
   }
 
@@ -219,7 +218,7 @@ export class Live2DAdapter implements AvatarAdapter {
       if (!found) {
         this.ignoreCal = true
         this.layout()
-        console.warn('[live2d] 自动校准失败：内容始终贴边，退化为画布适配')
+        void logWarn('[live2d] 自动校准失败：内容始终贴边，退化为画布适配')
         return
       }
 
@@ -241,7 +240,7 @@ export class Live2DAdapter implements AvatarAdapter {
       this.ignoreCal = false
       this.autoCalibrated = true
       this.layout()
-      console.log('[live2d] 自动校准完成', JSON.stringify(cal))
+      void logNote(`[live2d] 自动校准完成 ${JSON.stringify(cal)}`)
       try {
         ;(window as unknown as { pet?: { saveCalibration?: (id: string, c: unknown) => void } }).pet?.saveCalibration?.(
           this.ctx.skin.id,
@@ -251,7 +250,7 @@ export class Live2DAdapter implements AvatarAdapter {
         /* 忽略 */
       }
     } catch (err) {
-      console.warn('[live2d] 自动校准异常', err)
+      void logWarn(`[live2d] 自动校准异常: ${err instanceof Error ? err.stack ?? err.message : String(err)}`)
     }
   }
 

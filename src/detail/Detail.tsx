@@ -22,6 +22,7 @@ import {
 import { getCatalogLevels, type CatalogLevels, type SavedPeriodicScheme } from '../shared/catalog'
 import { FLAVOR_LABELS, NORMAL_ITEM_NAMES, NORMAL_JOB_NAMES, type Flavor } from '../shared/flavor'
 import { Icon } from '../ui/Icon'
+import { resolveSkinUrl } from '../lib'
 import '../panel/panel.css'
 import './detail.css'
 
@@ -99,7 +100,8 @@ export default function Detail(): React.ReactElement {
       const mode = c.flavorMode || 'auto'
       if (mode === 'chemistry') return setFlavor('chemistry')
       if (mode === 'normal') return setFlavor('normal')
-      void fetch('/skins/' + (c.currentSkin || 'xiaona') + '/skin.json')
+      void resolveSkinUrl(c.currentSkin || 'xiaona')
+        .then((url) => fetch(url + 'skin.json'))
         .then((r) => (r.ok ? r.json() : null))
         .then((m) => setFlavor(m && m.flavor === 'normal' ? 'normal' : 'chemistry'))
         .catch(() => setFlavor('chemistry'))

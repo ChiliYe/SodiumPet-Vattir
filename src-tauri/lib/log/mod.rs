@@ -40,8 +40,7 @@ impl IConsole {
     }
 
     fn fatal(log: &OpenedLogType, message: &str) -> Result<(), String> {
-        Self::write(log, "FATAL", message)?;
-        panic!("FATAL ERROR: {message}");
+        Self::write(log, "FATAL", message)
     }
 }
 
@@ -96,4 +95,25 @@ pub fn write_log(
         LogLevel::Error => IConsole::error(&log, &message),
         LogLevel::Fatal => IConsole::fatal(&log, &message),
     }
+}
+
+/// 当应用运行时发生未能通过 Tauri State 正常处理的错误时，
+/// 直接写入应用数据目录下的 Logs 目录，不依赖控制台输出。
+pub fn write_fallback_error(app_handle: &tauri::AppHandle, message: &str) -> Result<(), String> {
+    use tauri::Manager;
+
+    let app_data_dir = app_handle
+        .path()
+        .app_data_dir()
+        .map_err(|error| format!("Failed to resolve application data directory: {error}"))?;
+    let log_dir = app_data_dir.join("Logs");
+    fs::create_dir_all(&log_dir)
+        .map_err(|error| format!("Failed to create log directory: {error}"))?;
+    let timestamp = Local::now().format("%Y-%m-%d_%H-%M-%S%.3f");
+    let path = log_dir.join(format!("{timestamp}.log"));
+    let mut file = File::create(&path)
+        .map_err(|error| format!("Failed to create log file at {}: {error}", path.display()))?;
+    let timestamp = Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
+    writeln!(file, "[ERROR] {timestamp} {message}")
+        .map_err(|error| format!("Failed to write fallback log: {error}"))
 }

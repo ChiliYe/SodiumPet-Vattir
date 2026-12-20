@@ -3,6 +3,7 @@
   "productName": "SodiumPet",
   "version": "0.2.5",
   "identifier": "lab.elcross.sodiumpet",
+  "mainBinaryName": "sodiumpet",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -10,21 +11,48 @@
     "frontendDist": "../dist"
   },
   "app": {
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPDATA/**",
+          "$RESOURCE/**"
+        ]
+      }
+    },
     "windows": [
       {
         "label": "main",
         "title": "SodiumPet",
-        "width": 1000,
-        "height": 700
+        "url": "index.html",
+        "width": 190,
+        "height": 450,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "fullscreen": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "visible": false
       }
     ]
   },
   "bundle": {
     "active": true,
-    "targets": "all",
-    "icon": [],
+    "targets": ["msi","appimage"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "resources": {
-      "../resources/": "resources/"
+      "../resources/": "resources/",
+      "../src/public/skins/": "skins/",
+      "../src/public/stickers/": "stickers/",
+      "../src/public/lib/": "lib/"
     }
   }
 }

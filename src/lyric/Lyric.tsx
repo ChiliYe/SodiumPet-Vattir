@@ -34,7 +34,7 @@ export default function Lyric(): React.ReactElement {
     }
     void a?.getConfig().then(applyCfg)
     const offCfg = a?.onConfig(applyCfg)
-    const offNow = a?.onMusicNow((p) => setNow(p as Now))
+    const offNow = a?.onMusicNow(setNow)
     return () => {
       offCfg?.()
       offNow?.()

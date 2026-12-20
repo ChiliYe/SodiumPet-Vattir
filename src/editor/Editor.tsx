@@ -553,7 +553,7 @@ export default function Editor(): React.ReactElement {
                     className={'sticker-cell' + (tabIcons[uiTab] === 'sticker:' + name ? ' on' : '')}
                     onClick={() => setTabIcons({ ...tabIcons, [uiTab]: 'sticker:' + name })}
                   >
-                    <img src={'/stickers/' + encodeURIComponent(name)} alt={name} />
+                    <img src={'./stickers/' + encodeURIComponent(name)} alt={name} />
                   </button>
                 ))}
               </div>

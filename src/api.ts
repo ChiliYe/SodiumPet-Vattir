@@ -2,6 +2,12 @@ import type { ActionResult, PetConfig, PetSave } from './shared/petState'
 import type { LlmConfig } from './shared/llm'
 import type { FileMeta, PhotoMeta } from './shared/media'
 
+export interface MusicNow {
+  title: string
+  line: string
+  playing: boolean
+}
+
 export interface PetApi {
   platform: string
   dragStart: () => void
@@ -61,8 +67,8 @@ export interface PetApi {
   addMusicPlaylist: (t: { name: string; file: string }) => Promise<Array<{ name: string; file: string }>>
   removeMusicPlaylist: (file: string) => Promise<Array<{ name: string; file: string }>>
   getLyric: (file: string) => Promise<string>
-  sendMusicNow: (payload: unknown) => void
-  onMusicNow: (cb: (p: unknown) => void) => () => void
+  sendMusicNow: (payload: MusicNow) => void
+  onMusicNow: (cb: (p: MusicNow) => void) => () => void
   onMusicList: (
     cb: (p: {
       dir: string
@@ -85,6 +91,8 @@ export interface PetApi {
   delProfile: (id: string) => Promise<Array<{ id: string; name: string; active: boolean; level: string }>>
   switchProfile: (id: string) => Promise<Array<{ id: string; name: string; active: boolean; level: string }>>
   onLook: (cb: (p: { x: number; y: number; inside?: boolean }) => void) => () => void
+  sendLook: (p: { x: number; y: number; inside?: boolean }) => void
+  closeBubble: () => void
   onSkins: (cb: (list: Array<{ id: string; name: string; active: boolean }>) => void) => () => void
   getSkins: () => Promise<Array<{ id: string; name: string; active: boolean }>>
   importSkin: () => Promise<Array<{ id: string; name: string; active: boolean }>>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { suggestions } from '../shared/dialogue'
 import type { PetSave } from '../shared/petState'
+import { resolveSkinUrl } from '../lib'
 import './chat.css'
 
 const PRESETS_CHEM = ['今天在做什么？', '讲个化学小知识吧', '你饿不饿？', '被夸会脸红吗？', '你喜欢小氯吗？', '带我看看你的记录本']
@@ -40,7 +41,8 @@ export default function ChatBar(): React.ReactElement {
       if (mode === 'chemistry') setFlavor('chemistry')
       else if (mode === 'normal') setFlavor('normal')
       else {
-        void fetch('/skins/' + (c.currentSkin || 'xiaona') + '/skin.json')
+        void resolveSkinUrl(c.currentSkin || 'xiaona')
+          .then((url) => fetch(url + 'skin.json'))
           .then((r) => (r.ok ? r.json() : null))
           .then((m) => setFlavor(m && m.flavor === 'normal' ? 'normal' : 'chemistry'))
           .catch(() => setFlavor('chemistry'))
@@ -70,7 +72,11 @@ export default function ChatBar(): React.ReactElement {
     setOpen(false)
     setBusy(true)
     try {
-      await api()?.chat(t)
+      const result = await api()?.chat(t)
+      if (result && !result.ok) setFeedback(result.reply)
+      if (result && !result.ok) {
+        window.setTimeout(() => setFeedback(''), 3500)
+      }
     } finally {
       setBusy(false)
     }

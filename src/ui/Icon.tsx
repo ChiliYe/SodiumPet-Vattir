@@ -7,7 +7,7 @@ export function Icon({ value, className }: { value?: string; className?: string 
     return (
       <img
         className={(className ? className + ' ' : '') + 'icon-img'}
-        src={'/data/' + value.slice(4)}
+        src={'./data/' + value.slice(4)}
         alt=""
       />
     )

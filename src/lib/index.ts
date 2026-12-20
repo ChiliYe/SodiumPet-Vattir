@@ -15,7 +15,23 @@ export type {
   TranslationValue,
 } from "./types/i18n";
 export { supportedLanguages, supportedNamespaces } from "./types/i18n";
-export { openLogFile, registerLogProvider } from "./log";
+export {
+  logError,
+  logFatal,
+  logNote,
+  logWarn,
+  openLogFile,
+  registerLogProvider,
+} from "./log";
 export { registerDefaultLogProvider } from "./log/register-default";
+export { installDesktopApi } from "./desktop";
+export {
+  ensureResources,
+  readBundledResource,
+  resolveDataPath,
+  resolveDataUrl,
+  resolveSkinPath,
+  resolveSkinUrl,
+} from "./resources";
 export type { Injection, InjectionContext, LoadedInjection } from "./types/injection";
 export type { IConsole, LogLevel, LogProvider } from "./types/log";

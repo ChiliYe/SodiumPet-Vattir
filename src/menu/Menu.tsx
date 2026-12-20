@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { iconUrl } from '../ui/iconUrl'
 import type { PetSave } from '../shared/petState'
+import { resolveSkinUrl } from '../lib'
 import './menu.css'
 
 type Cat = 'feed' | 'panel' | 'interact' | 'shop' | 'settings'
@@ -39,14 +40,17 @@ export default function Menu(): React.ReactElement {
     }
     void api()?.getConfig().then((c2) => {
       applyTheme(c2)
-      const offFlavor = api()?.onFlavor((f) => setFlavor(f === 'normal' ? 'normal' : 'chemistry'))
-      void api()?.getFlavor().then((f) => setFlavor(f === 'normal' ? 'normal' : 'chemistry')).catch(() => setFlavor('chemistry'))
-      return () => offFlavor?.()
-      const skinId = (c2 as { currentSkin?: string }).currentSkin || 'xiaona'
-      void fetch('/skins/' + skinId + '/skin.json')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((m) => setFlavor(m && m.flavor === 'normal' ? 'normal' : 'chemistry'))
-        .catch(() => setFlavor('chemistry'))
+      const mode = (c2 as { flavorMode?: string }).flavorMode || 'auto'
+      if (mode === 'chemistry') setFlavor('chemistry')
+      else if (mode === 'normal') setFlavor('normal')
+      else {
+        const skinId = (c2 as { currentSkin?: string }).currentSkin || 'xiaona'
+        void resolveSkinUrl(skinId)
+          .then((url) => fetch(url + 'skin.json'))
+          .then((r) => (r.ok ? r.json() : null))
+          .then((m) => setFlavor(m && m.flavor === 'normal' ? 'normal' : 'chemistry'))
+          .catch(() => setFlavor('chemistry'))
+      }
     })
     const offCfg = api()?.onConfig(applyTheme)
     const a = api()

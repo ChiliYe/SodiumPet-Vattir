@@ -107,7 +107,7 @@ export default function Storage(): React.ReactElement {
         <div className="photo-grid">
           {shown.map((p) => (
             <div className="photo-cell" key={p.id}>
-              <img className="photo-big" src={`/photos/${p.file}`} alt="" />
+              <img className="photo-big" src={`./photos/${p.file}`} alt="" />
               <div className="photo-cell-foot">
                 <button
                   className="mini"

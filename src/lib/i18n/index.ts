@@ -14,6 +14,7 @@ import {
   supportedLanguages,
   supportedNamespaces,
 } from "../types/i18n";
+import { logWarn } from "../log";
 
 export type {
   I18n,
@@ -176,7 +177,7 @@ class I18nManager implements I18n {
         localStorage.setItem("vattir-language", locale);
       }
     } catch (error) {
-      console.warn("Could not persist the selected language:", error);
+      void logWarn(`Could not persist the selected language: ${String(error)}`);
     }
   }
 
@@ -204,7 +205,7 @@ function getInitialLanguage(): Locale {
       if (isSupportedLanguage(savedLanguage)) return savedLanguage;
     }
   } catch (error) {
-    console.warn("Could not read the saved language:", error);
+    void logWarn(`Could not read the saved language: ${String(error)}`);
   }
 
   if (typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("zh")) {

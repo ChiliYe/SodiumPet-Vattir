@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { logError } from '../lib'
 import './bubble.css'
 
 export default function Bubble(): React.ReactElement | null {
@@ -15,7 +16,10 @@ export default function Bubble(): React.ReactElement | null {
       setStreaming(false)
       setVisible(true)
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setVisible(false), Math.max(1500, duration - 400))
+      timer = window.setTimeout(() => {
+        setVisible(false)
+        api()?.closeBubble()
+      }, Math.max(1500, duration - 400))
     }
 
     const applyTheme = (c: { theme: string; accent: string }): void => {
@@ -34,6 +38,9 @@ export default function Bubble(): React.ReactElement | null {
         const left = b.duration - (Date.now() - b.at)
         if (left > 500) show(b.text, left)
       })
+      .catch((error: unknown) => {
+        void logError(`Could not restore current bubble: ${error instanceof Error ? error.message : String(error)}`)
+      })
 
     const offB = a?.onBubble(({ text: t, duration }) => show(t, duration))
     const offS = a?.onBubbleStreamStart(() => {
@@ -48,7 +55,10 @@ export default function Bubble(): React.ReactElement | null {
     const offE = a?.onBubbleStreamEnd(({ duration }) => {
       setStreaming(false)
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setVisible(false), Math.max(1500, duration - 400))
+      timer = window.setTimeout(() => {
+        setVisible(false)
+        api()?.closeBubble()
+      }, Math.max(1500, duration - 400))
     })
 
     return () => {

@@ -5,6 +5,7 @@ import { createAvatar } from './pet/createAvatar'
 import type { AvatarAdapter } from './pet/types'
 import { api } from './api'
 import { Icon } from './ui/Icon'
+import { logError, resolveSkinUrl } from './lib'
 import './toast.css'
 
 const TAP_SLOP = 4
@@ -23,6 +24,7 @@ export default function App(): React.ReactElement {
 
   const dragRef = useRef({ active: false, moved: false, sx: 0, sy: 0 })
   const draggingRef = useRef(false)
+  const lastLookAtRef = useRef(0)
   const lastMoodRef = useRef<string>('')
   const previewSkin = new URLSearchParams(window.location.search).get('skin')
 
@@ -32,11 +34,11 @@ export default function App(): React.ReactElement {
     async function boot(): Promise<void> {
       try {
         const a = api()
-        const latest = (await a?.getConfig()) ?? cfgRef.current
+        const latest = (await a?.getConfig?.()) ?? cfgRef.current
         cfgRef.current = latest
         setCfg(latest)
         const skinId = previewSkin || latest.currentSkin || 'xiaona'
-        const baseUrl = `/skins/${skinId}/`
+        const baseUrl = await resolveSkinUrl(skinId)
         let res = await fetch(`${baseUrl}skin.json`)
         if (!res.ok) {
           // 皮肤文件缺失/被杀软吞了：先让主进程自愈一次再重试
@@ -74,7 +76,7 @@ export default function App(): React.ReactElement {
           }
         }
       } catch (err) {
-        console.error(err)
+        void logError(err instanceof Error ? err.stack ?? err.message : String(err))
         setError(err instanceof Error ? `${err.message}` : String(err))
       }
     }
@@ -82,17 +84,19 @@ export default function App(): React.ReactElement {
     void boot()
 
     const a = api()
-    void a?.getConfig().then(setCfg)
-    const offCfg = a?.onConfig(setCfg)
+    void a?.getConfig?.().then(setCfg)
+    const offCfg = a?.onConfig?.(setCfg)
 
-    void a?.getState().then((s) => applyMood(moodOf(s.stats)))
-    const offState = a?.onState((s) => applyMood(moodOf(s.stats)))
-    const offToast = a?.onToast((t) => showToast(t))
-    const offEvent = a?.onEvent(setEventInfo)
-    const offMotion = a?.onMotion((name) => {
-      void adapterRef.current?.play(name)
+    void a?.getState?.().then((s) => applyMood(moodOf(s.stats)))
+    const offState = a?.onState?.((s) => applyMood(moodOf(s.stats)))
+    const offToast = a?.onToast?.((t) => showToast(t))
+    const offEvent = a?.onEvent?.(setEventInfo)
+    const offMotion = a?.onMotion?.((name) => {
+      void adapterRef.current?.play(name).catch((err) => {
+        void logError(`Could not play pet motion "${name}": ${err instanceof Error ? err.message : String(err)}`)
+      })
     })
-    const offLook = a?.onLook((p) => {
+    const offLook = a?.onLook?.((p) => {
       adapterRef.current?.lookAt?.(p.x, p.y)
     })
     const eventTimer = window.setInterval(() => setEventNow(Date.now()), 500)
@@ -168,6 +172,15 @@ export default function App(): React.ReactElement {
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>): void {
     const d = dragRef.current
+    const now = performance.now()
+    if (!d.active && cfgRef.current.eyeFollow && now - lastLookAtRef.current >= 33) {
+      lastLookAtRef.current = now
+      api()?.sendLook({
+        x: e.clientX + cfgRef.current.cropLeft,
+        y: e.clientY + cfgRef.current.cropTop,
+        inside: true
+      })
+    }
     if (!d.active) return
     if (e.buttons === 0) {
       endDrag()
@@ -177,6 +190,10 @@ export default function App(): React.ReactElement {
       d.moved = true
       document.getElementById('root')?.classList.add('dragging')
     }
+  }
+
+  function onPointerLeave(): void {
+    if (cfgRef.current.eyeFollow) api()?.sendLook({ x: -1, y: -1, inside: false })
   }
 
   function endDrag(): void {
@@ -200,7 +217,9 @@ export default function App(): React.ReactElement {
           api()?.bark('click')
           showToast('心情 +4 · 好感度 +1')
           adapter.expression('happy')
-          void adapter.play('nod')
+          void adapter.play('nod').catch((err) => {
+            void logError(`Could not play pet motion "nod": ${err instanceof Error ? err.message : String(err)}`)
+          })
         } else {
           showToast(r.message)
         }
@@ -218,6 +237,7 @@ export default function App(): React.ReactElement {
     <div
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onDragOver={(e) => e.preventDefault()}

@@ -36,6 +36,7 @@ import {
 } from '../shared/flavor'
 import type { FileMeta, PhotoMeta } from '../shared/media'
 import { DEFAULT_LLM, type LlmConfig, type PersonaCard } from '../shared/llm'
+import { resolveSkinUrl } from '../lib'
 import './panel.css'
 
 const ORDER: StatKey[] = ['satiety', 'paraffin', 'electron', 'mood', 'oxidation', 'bond']
@@ -258,10 +259,9 @@ export default function Panel(): React.ReactElement {
         setFlavor('normal')
         return
       }
-      void a?.getFlavor().then((f) => setFlavor(f === 'normal' ? 'normal' : 'chemistry')).catch(() => setFlavor('chemistry'))
-      return
       const id = cfg2.currentSkin || 'xiaona'
-      void fetch('/skins/' + id + '/skin.json')
+      void resolveSkinUrl(id)
+        .then((url) => fetch(url + 'skin.json'))
         .then((r) => (r.ok ? r.json() : null))
         .then((m) => setFlavor(m && m.flavor === 'normal' ? 'normal' : 'chemistry'))
         .catch(() => setFlavor('chemistry'))
@@ -961,7 +961,7 @@ export default function Panel(): React.ReactElement {
                   <div className="shop-grid">
                     {pageItems.map((p) => (
                 <div className="card photo-card" key={p.id}>
-                  <img className="photo" src={`/photos/${p.file}`} alt="" />
+                  <img className="photo" src={`./photos/${p.file}`} alt="" />
                   <div className="card-foot">
                     <button
                       className="mini"

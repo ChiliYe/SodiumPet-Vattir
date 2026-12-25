@@ -10,16 +10,15 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +190 ~/programme/SodiumPet-Vattir/todo.md
-badd +12 ~/programme/SodiumPet-Vattir/src-tauri/Cargo.toml
-badd +22 ~/programme/SodiumPet-Vattir/vite.config.ts
-badd +28 ~/programme/SodiumPet-Vattir/src-tauri/tauri.conf.json
-badd +27 ~/programme/SodiumPet-Vattir/src/main.tsx
+badd +13 ~/programme/SodiumPet-Vattir/index.html
+badd +52 ~/programme/SodiumPet-Vattir/src/App.tsx
+badd +26 ~/programme/SodiumPet-Vattir/src/lib/resources/index.ts
+badd +256 ~/programme/SodiumPet-Vattir/todo.md
 argglobal
 %argdel
 edit ~/programme/SodiumPet-Vattir/todo.md
 argglobal
-balt ~/programme/SodiumPet-Vattir/src/main.tsx
+balt ~/programme/SodiumPet-Vattir/src/App.tsx
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -30,12 +29,17 @@ setlocal foldnestmax=20
 setlocal foldenable
 silent! normal! zE
 let &fdl = &fdl
-let s:l = 170 - ((14 * winheight(0) + 13) / 27)
+let s:l = 255 - ((8 * winheight(0) + 13) / 27)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 170
-normal! 031|
+keepjumps 255
+let s:c = 31 - ((18 * winwidth(0) + 65) / 131)
+if s:c > 0
+  exe 'normal! ' . s:c . '|zs' . 31 . '|'
+else
+  normal! 031|
+endif
 tabnext 1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf

@@ -30,6 +30,9 @@ export default function App(): React.ReactElement {
 
   useEffect(() => {
     let disposed = false
+    let bootStage = 'read-config'
+    let skinBaseUrl = ''
+    let skinId = ''
 
     async function boot(): Promise<void> {
       try {
@@ -37,13 +40,16 @@ export default function App(): React.ReactElement {
         const latest = (await a?.getConfig?.()) ?? cfgRef.current
         cfgRef.current = latest
         setCfg(latest)
-        const skinId = previewSkin || latest.currentSkin || 'xiaona'
-        const baseUrl = await resolveSkinUrl(skinId)
-        let res = await fetch(`${baseUrl}skin.json`)
+        skinId = previewSkin || latest.currentSkin || 'xiaona'
+        bootStage = 'resolve-skin'
+        skinBaseUrl = await resolveSkinUrl(skinId)
+        bootStage = 'fetch-skin-manifest'
+        let res = await fetch(`${skinBaseUrl}skin.json`)
         if (!res.ok) {
           // 皮肤文件缺失/被杀软吞了：先让主进程自愈一次再重试
+          bootStage = 'repair-skin'
           const fix = await a?.repairSkins?.()
-          if (fix) res = await fetch(`${baseUrl}skin.json`)
+          if (fix) res = await fetch(`${skinBaseUrl}skin.json`)
           if (!res.ok) {
             throw new Error(
               `皮肤文件不完整（HTTP ${res.status}）。已尝试自动修复，请检查杀毒软件是否隔离了 skins 目录，或重新解压安装包。`
@@ -52,13 +58,15 @@ export default function App(): React.ReactElement {
         }
         const skin = (await res.json()) as SkinManifest
 
-        const adapter = await createAvatar({ skin, baseUrl })
+        bootStage = 'create-avatar'
+        const adapter = await createAvatar({ skin, baseUrl: skinBaseUrl })
         if (disposed) {
           adapter.destroy()
           return
         }
         if (!stageRef.current) throw new Error('舞台节点未就绪')
 
+        bootStage = 'mount-avatar'
         await adapter.mount(stageRef.current, {
           w: DESIGN_W * cfgRef.current.scale,
           h: DESIGN_H * cfgRef.current.scale
@@ -76,7 +84,11 @@ export default function App(): React.ReactElement {
           }
         }
       } catch (err) {
-        void logError(err instanceof Error ? err.stack ?? err.message : String(err))
+        void logError(
+          `Pet window boot failed at ${bootStage}; skin=${skinId || '(unknown)'}; base=${skinBaseUrl || '(unset)'}: ${
+            err instanceof Error ? err.stack ?? err.message : String(err)
+          }`
+        )
         setError(err instanceof Error ? `${err.message}` : String(err))
       }
     }

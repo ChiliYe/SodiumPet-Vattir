@@ -78,53 +78,41 @@
 
 ## 下载与运行
 
-1. 从 [Releases](../../releases) 下载 `SodiumPet-*-win64.zip`，解压后双击 `SodiumPet.exe` 即可运行（数据会生成在 exe 同级的 `data/`、`skins/` 目录）。
-2. 首次启动会在可执行文件旁或用户数据目录创建 `data/`（存档、皮肤、图库、知识库等）；想换位置：设置 → 存档 →「更改…」，程序会把数据复制过去并自动重启，旧目录保留。
-3. 右键桌宠 → 设置 → AI，填接口地址 / 模型 / 密钥即可对话（不填则用本地台词）。
+本仓库正在从 Electron 迁移到 Vattir/Tauri。历史 [Releases](../../releases) 中的旧版本是 Electron 包；Tauri CI 首次成功发布后，才会在后续 Release 提供本节所述的新安装包。请查看 Release 资产名和对应版本说明，不要把旧版 Electron 包与当前 Tauri 源码混用。
 
-**⚠️ 请解压到普通用户目录**（桌面、D 盘之类）。不要放在受管目录 / 沙箱工作区 / 有 ACL 限制的文件夹里——这类目录会拦截进程创建，表现为一启动就退出（`0x80000003`），换到普通目录立刻正常。
+当前 Tauri 构建会按系统应用数据目录保存数据；可通过 `SODIUM_PET_HOME` 指定数据根目录。Windows NSIS 包尚未配置代码签名；首次运行时 Windows 可能显示 SmartScreen 提示。
 
-**启动后立刻退出、没有窗口？** 先看终端里有没有设置环境变量 `ELECTRON_RUN_AS_NODE`。这个变量会让 Electron 退化成纯 Node 运行——直接执行完主脚本就退出，退出码 0、没有任何报错。从资源管理器 / 快捷方式双击启动不受影响；只有在这种终端里用 `Start-Process` 之类的方式启动才会中招，`set ELECTRON_RUN_AS_NODE=` 后再启动即可。
-
-**关于全屏游戏**：Windows 的「独占全屏」下，任何桌面窗口都无法覆盖（系统限制）。程序已经做了这些事：
-
-- 检测到显示模式变化（切全屏多半会触发）时自动把桌宠收起来，退出游戏后自动放回；
-- 全局快捷键 **Ctrl+Alt+H** 随时收起 / 唤出桌宠；
-- 设置 → 图形 里可以关掉「全屏游戏时自动收起」。
-
-玩游戏建议用「无边框窗口 / 窗口化全屏」模式，这种模式下桌宠会正常显示在最上层。
-
-> 需要 Windows 10/11 x64。
-
-## 分发 / 部署注意
-
-- **未做代码签名**：双击会弹「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」即可。企业机如果开了「仅运行签名应用」策略会直接拦下，这种情况只能采购 OV/EV 证书签名，或让 IT 加白名单。
-- **压缩包来自网络**：可能带 MOTW 标记，必要时在目标机对 `SodiumPet.exe` 和 `resources\app.asar` 执行一次 `Unblock-File`。
-- **系统要求**：Windows 10 1809+ / Windows 11 x64。Win7 / 8.1 和 ARM64 不支持（Electron 45 的限制）。
-- **需要联网**：AI 对话 / 联网搜索默认走 `api.deepseek.com`，要在 设置 → AI 填 API Key；完全离线时只有本地台词。API Key 现在用系统凭据加密存盘（Windows DPAPI）。
-- **升级 / 换盘**：新版默认用 exe 同目录。如果检测到旧数据目录（`E:\SodiumPet`、`%APPDATA%\SodiumPet`）且有存档，会先把旧数据**复制**到新目录再启动，旧目录保留。想指定位置：设置 → 存档 →「更改…」，或设环境变量 `SODIUM_PET_HOME`。
-- **同机跑两个版本**：默认共用同一数据目录，第二个实例会提示「小钠已经在运行」；需要并存就给它们设不同的 `SODIUM_PET_HOME`。
+当前分支的功能迁移仍在进行中，部分旧版功能尚未接通；支持平台的构建产物不代表所有平台上的桌面交互都已完成验证。
 
 ## 从源码构建
 
+本仓库当前使用 **Vattir + Tauri 2 + React/Vite**。需要 Node.js 22、npm、Rust stable 和目标平台的 Tauri 系统依赖。
+
 ```bash
-pnpm install   # 或 npm install
-npm run build  # 编译主进程 + 渲染进程
-npm start      # 本地运行
-npm run pack   # 打包解压版（release/win-unpacked）
-npm run dist   # 打包单文件 portable exe（需要系统允许创建符号链接/管理员权限）
+npm ci
+npm run build        # TypeScript 检查并构建前端
+npm run tauri -- dev    # 启动桌面开发版
+npm run tauri -- build  # 按当前主机平台构建 Tauri bundle
 ```
+
+`package-lock.json` 和 `src-tauri/Cargo.lock` 均纳入版本管理。CI 使用 `npm ci` 安装 JS 依赖，并分别缓存 npm 下载包和 Rust 构建产物；不会安装 Electron 二进制或运行 Electron 打包脚本。
+
+**平台依赖**
+
+- Windows：Windows GitHub-hosted runner、MSVC 工具链、WebView2 和 NSIS；CI 使用原生 Windows runner，不需要 `cargo-xwin`。
+- Linux：GTK 3、WebKitGTK 4.1、OpenSSL、AppIndicator、librsvg、`libxdo`、`patchelf` 等开发依赖；CI workflow 会安装对应的系统包。
+- macOS：macOS runner 自带的 Xcode 命令行工具；CI 生成 runner 原生架构的 DMG，不承诺 universal binary。
+
+PR 和 `main` 分支运行三平台前端构建、Rust 检查与 Rust 测试。推送 `v*` tag 会在各平台原生 runner 构建 Windows NSIS、Linux AppImage 和 macOS DMG，并附加到 GitHub Release。也可在 Actions 手动运行发布工作流构建所选分支或输入的 tag；手动运行不会创建 Release。
 
 ## 目录结构
 
 ```
-src/
-  main/        主进程（窗口、协议、IPC、状态存储、LLM、音乐服务）
-  preload/     contextBridge 暴露的 pet API
-  renderer/    React 界面（桌宠、面板、气泡、菜单、对话条、资料库、详情、编辑、音乐、歌词）
-  shared/      共享逻辑（状态模型、元素表、成就、对话、目录、MOD）
-assets/skins    内置皮肤（xiaona）
-assets/stickers 表情包（可用于底栏图标/应用图标）
+src/            React/Vite 前端与共享业务逻辑
+src-tauri/      Tauri/Rust 桌面壳、命令、资源和 bundle 配置
+resources/      随应用打包的共享资源
+inject/         Vattir injections
+src/public/     前端静态资源、皮肤、贴纸和 Live2D Core
 ```
 
 ## MOD
@@ -149,28 +137,14 @@ assets/stickers 表情包（可用于底栏图标/应用图标）
 }
 ```
 
-## 代码签名（SignPath 开源计划）
+## CI 与发布
 
-Windows 版本的代码签名由 [SignPath Foundation](https://signpath.org) 免费提供（开源项目计划）。
+工作流位于 [`.github/workflows/`](.github/workflows/)：
 
-本项目使用 [SignPath.io](https://signpath.io) 的开源免费签名服务，配置在 `.github/workflows/sign-windows.yml`。
-
-**一次性配置**
-
-1. 在 <https://signpath.org> 提交开源项目申请（仓库地址、License、维护者信息）；通过后会给你一个组织。
-2. 安装 [SignPath GitHub App](https://github.com/apps/signpath) 并授权本仓库。
-3. SignPath 控制台里建 Project（slug 例如 `SodiumPet`）和 Signing Policy（例如 `release-signing`；测试阶段可用 `test-signing`）。
-4. 上传 [`signpath/artifact-configuration.xml`](signpath/artifact-configuration.xml) 作为 Artifact Configuration。
-5. GitHub 仓库 Settings → Secrets and variables → Actions 里配置：
-   - Secrets：`SIGNPATH_API_TOKEN`、`SIGNPATH_ORGANIZATION_ID`
-   - Variables：`SIGNPATH_PROJECT_SLUG`、`SIGNPATH_SIGNING_POLICY_SLUG`、`SIGNPATH_ARTIFACT_CONFIGURATION_SLUG`
-6. 到 Actions → **Sign Windows build (SignPath)** → Run workflow，填要签名的 tag，勾选覆盖 Release 即可。
-
-**注意**
-
-- 没配 secrets 时这个 workflow 和普通发布流程互不影响，Release 里仍是未签名包。
-- 签名顺序必须是「打包（写图标/版本信息）→ 签名 → 打 zip」，rcedit 如果跑在签名之后会让签名失效。
-- SignPath 的 OSS 计划要求构建作业全部使用 GitHub 托管 runner，`sign-windows.yml` 已满足。
+- `ci.yml`：在 PR、`main` 更新及手动触发时，使用 Ubuntu、Windows、macOS runner 构建前端并运行 Rust 检查/测试。
+- `release.yml`：推送 `v*` tag 时分别使用各平台原生 runner 构建并发布 Windows NSIS、Linux AppImage、macOS DMG；Actions 缓存 npm 与 Cargo 构建依赖。
+- Release tag 去掉 `v` 后必须与 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 的版本一致。
+- 旧 Electron 的 SignPath/`rcedit`/zip 签名流程未迁入：它依赖 Electron 解压目录和打包脚本，与当前 Tauri bundle 产物不兼容；Tauri 产物签名尚未配置。
 
 ## 致谢 / 素材说明
 
@@ -185,18 +159,18 @@ Windows 版本的代码签名由 [SignPath Foundation](https://signpath.org) 免
 MIT（第三方资源除外，详见 NOTICE）
 
 
-## 跨平台构建
+## 本地跨平台构建
 
 ```bash
 npm ci
 npm run build
 
-npm run dist:win     # Windows：release/SodiumPet-0.2.2-win64.zip
-npm run dist:linux   # Linux：AppImage + deb（需在 Linux 上执行）
-npm run dist:mac     # macOS：dmg + zip（需在 macOS 上执行）
+npm run tauri -- build --bundles nsis      # Windows NSIS（推荐 Windows 原生 runner）
+npm run tauri -- build --bundles appimage  # Linux AppImage（需 Linux Tauri 系统依赖）
+npm run tauri -- build --bundles dmg       # macOS DMG（需 macOS/Xcode）
 ```
 
-打 tag（如 `v0.1.6`）推送到 GitHub 会触发 `.github/workflows/release.yml`，自动构建三平台产物并附到 Release。
+打 tag（如 `v0.2.5`）推送到 GitHub 会触发 `.github/workflows/release.yml`，自动构建三平台产物并附到 Release。交叉编译受 Tauri/平台 SDK 限制；本地跨平台打包优先在目标操作系统执行，CI 已为各平台使用原生 runner。
 
 > Linux 桌面（尤其 Wayland 透明窗口、KWin 全局光标）建议优先使用社区移植版：
 > <https://git.hinomori-minori.com/deepseek/SodiumPet>

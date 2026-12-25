@@ -1,12 +1,12 @@
 # SodiumPet 转换为 Vattir 的待办清单
 
-## 一、项目现状概览
+## 一、项目背景与迁移状态
 
-SodiumPet 是一个桌面宠物应用，目前运行在 Electron 上，前端使用 React、Vite 和 TypeScript。项目包含桌宠渲染、状态经济、任务成就、资料与媒体、本地音乐、AI 对话、MOD、皮肤和多存档等模块。
+原始 SodiumPet 桌面应用使用 Electron、React、Vite 和 TypeScript，包含桌宠渲染、状态经济、任务成就、资料与媒体、本地音乐、AI 对话、MOD、皮肤和多存档等模块。当前仓库已迁移到 Vattir/Tauri 框架，业务模块仍在分阶段接通；原始 Electron 工程保存在 `../SodiumPet-electron/` 供参考。
 
-目标框架为 `@chilis/vattir`，它基于 Vite、TypeScript、Tauri 2 和 Rust。转换采用分阶段方式：先迁移桌面壳，再迁移业务模块；本轮先不执行转换操作。
+目标框架为 `@chilis/vattir`，它基于 Vite、TypeScript、Tauri 2 和 Rust。下表记录原始项目模块与依赖，后续章节记录当前迁移状态和待办。
 
-## 二、功能模块与技术依赖表
+## 二、原始功能模块与技术依赖表
 
 | 模块或区域 | 主要文件 / 目录 | 当前职责 | 主要依赖与风险 |
 |---|---|---|---|
@@ -21,10 +21,10 @@ SodiumPet 是一个桌面宠物应用，目前运行在 Electron 上，前端使
 | 媒体与资料 | `src/main/mediaStore.ts`、`src/shared/media.ts` | 图片、收藏分类、文件袋、元数据、知识库和工作区 | Node 文件系统、文件对话框和自定义协议；迁移到 Rust 命令及资源权限 |
 | MOD 与皮肤 | `src/shared/mod.ts`、`src/main/index.ts`、`assets/skins/` | MOD JSON 合并校验、皮肤导入切换、内置皮肤、自定义图标 | MOD 格式需兼容；皮肤目录、资源路径和缓存需重新配置 |
 | 安全边界 | `src/main/ipcGuard.ts`、`src/main/pathGuard.ts`、`test/` | IPC 来源校验、路径越界保护、文件删除限制 | 迁移时需保留原有测试语义，并配合 Tauri capability 权限 |
-| 构建与打包 | `package.json`、`vite.config.ts`、`electron-builder` 配置、`scripts/` | 主进程编译、渲染进程编译、三平台打包、版本和图标处理 | Electron/electron-builder 会大幅替换为 Tauri CLI 和 Rust bundle |
-| 发布与签名 | `.github/workflows/`、`signpath/`、`build/installer.nsh` | GitHub Release、Windows/Linux/macOS 构建、SignPath 签名、NSIS 配置 | 工作流和签名逻辑需按 Tauri 产物重新设计 |
+| 构建与打包 | 原始 `package.json`、`vite.config.ts`、electron-builder 配置、`scripts/` | 原 Electron 主进程/渲染进程编译、打包和图标处理 | 当前仓库改用 npm/Vite、Tauri CLI 和 Rust bundle |
+| 发布与签名 | 原始 `.github/workflows/`、`signpath/`、`build/installer.nsh` | 原 Electron Release 三平台构建、SignPath 签名和 NSIS | 当前已迁移为 Tauri 三平台 CI/Release；Tauri 签名/notarization 待后续配置 |
 
-## 三、技术栈清单
+## 三、原始技术栈（迁移基线）
 
 | 分类 | 当前技术 | 迁移关注点 |
 |---|---|---|
@@ -99,8 +99,8 @@ SodiumPet 是一个桌面宠物应用，目前运行在 Electron 上，前端使
 
 - Linux/macOS 交叉编译 Windows 时，Tauri 文档建议使用 NSIS（MSI 仅能在 Windows 构建），并要求 NSIS、LLVM/LLD（含 `llvm-rc`）、`x86_64-pc-windows-msvc` Rust target、`cargo-xwin`；官方命令为 `npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc`。官方也提醒此方式有局限、测试较少，优先使用 Windows CI 或虚拟机。
 - 当前环境已具备上述工具：Rust Windows target、`cargo-xwin 0.24.2`、`llvm-rc`、`lld-link`、`clang`、NSIS 及其 Stubs/Plugins；Tauri CLI 也支持 `--runner`/`--target`。`tauri.conf.json` 已限定 `targets: "nsis"`，与目标一致。
-- 已执行 `npm run build:windows` 完成 Windows MSVC 交叉构建，首次所需 Windows SDK 已由 `cargo-xwin` 获取；项目目前没有 `.github/workflows/`，但已有可重复的本地构建脚本。
-- 当前 Linux 缺少 `webkit2gtk-4.1` 与 `gtk+-3.0` 开发包；这是 Tauri 官方 Linux 原生构建前置条件，后续若要在此机器生成 Linux 包需补齐。该环境依赖与 Windows-only 交叉编译工具链分开看待。
+- 已执行 `npm run build:windows` 完成 Windows MSVC 交叉构建，首次所需 Windows SDK 已由 `cargo-xwin` 获取；现已新增 `.github/workflows/ci.yml` 与 `release.yml`，使用原生 runner 构建各目标平台。
+- 当前 Linux 缺少 `webkit2gtk-4.1` 与 `gtk+-3.0` 开发包；这是 Tauri 官方 Linux 原生构建前置条件。GitHub Linux runner 已在新 CI 中安装这些依赖；该环境依赖与 Windows-only 交叉编译工具链分开看待。
 - 依据官方说明，NSIS 的默认 WebView2 bootstrapper 会在目标 Windows 运行时按需下载安装；此项不会把 `dist/` 变成空包。仍需真实 NSIS 产物定位“0 KB”出现在哪个环节。
 
 ### Windows 安装包内容与构建名修复
@@ -251,11 +251,21 @@ SodiumPet 是一个桌面宠物应用，目前运行在 Electron 上，前端使
 
 ### 阶段 7：迁移打包与发布
 
-- [ ]使用 `npm run tauri dev/build` 替代 Electron 开发和构建入口。
-- [ ]替换 electron-builder 产物与图标配置。
-- [ ]配置 Windows、Linux 和 macOS bundle。
-- [ ]更新 GitHub Actions、SignPath 和安装文档。
-- [ ]更新 README、下载说明和升级迁移说明。
+- [x] 使用 `npm run tauri dev/build` 替代 Electron 开发和构建入口。
+- [x] 替换 electron-builder 产物与图标配置。
+- [x] 配置 Windows NSIS、Linux AppImage 和 macOS DMG bundle。
+- [x] 迁移 GitHub Actions 构建与发布流程；Tauri 签名暂不迁移，旧 Electron SignPath 产物流程不适用。
+- [x] 更新 README 的构建、平台依赖、CI 与 Release 说明。
+
+### GitHub Actions 实施明细
+
+- [x] `.github/workflows/ci.yml`：PR、main 更新与手动触发；三平台执行 `npm ci`、前端 build、`cargo check`、`cargo test`。
+- [x] `.github/workflows/release.yml`：tag 触发三平台 bundle，聚合工件并生成 GitHub Release；手动触发只构建，不发布 Release。
+- [x] 发布 tag 与 npm、Cargo、Tauri 配置版本不一致时提前失败，避免生成错误版本标记的安装包。
+- [x] 使用 `setup-node` npm 缓存和 `Swatinem/rust-cache` Cargo/target 缓存；JS 与 Rust 均依据锁文件安装/构建。
+- [x] Linux workflow 安装 WebKitGTK 4.1、GTK/AppIndicator、OpenSSL、librsvg、patchelf 等原生依赖；Windows 使用原生 MSVC runner 而非 Electron 或 cargo-xwin 交叉打包。
+- [ ] GitHub 实际 workflow 尚未运行；需等推送分支/PR 或 tag 后核验 hosted runner、bundle 上传与 Release 行为。
+- [ ] Tauri 代码签名与 macOS notarization 尚未配置。
 
 ### 阶段 8：完整验证
 

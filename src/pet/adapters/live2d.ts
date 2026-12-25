@@ -43,7 +43,14 @@ export class Live2DAdapter implements AvatarAdapter {
     host.appendChild(app.view as unknown as HTMLCanvasElement)
 
     const url = `${this.ctx.baseUrl}${this.ctx.skin.avatar.entry}`
-    const model = await Live2DModel.from(url, { autoInteract: false })
+    let model: any
+    try {
+      model = await Live2DModel.from(url, { autoInteract: false })
+    } catch (error) {
+      throw new Error(
+        `Live2D model load failed at ${url}: ${error instanceof Error ? error.message : String(error)}`
+      )
+    }
     this.model = model
 
     const im = model.internalModel

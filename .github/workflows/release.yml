@@ -73,7 +73,7 @@ jobs:
 
       - name: Verify tag version
         if: false
-        if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
+        #if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |

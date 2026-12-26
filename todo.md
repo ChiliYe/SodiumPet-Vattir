@@ -22,7 +22,7 @@
 | MOD 与皮肤 | `src/shared/mod.ts`、`src/main/index.ts`、`assets/skins/` | MOD JSON 合并校验、皮肤导入切换、内置皮肤、自定义图标 | MOD 格式需兼容；皮肤目录、资源路径和缓存需重新配置 |
 | 安全边界 | `src/main/ipcGuard.ts`、`src/main/pathGuard.ts`、`test/` | IPC 来源校验、路径越界保护、文件删除限制 | 迁移时需保留原有测试语义，并配合 Tauri capability 权限 |
 | 构建与打包 | 原始 `package.json`、`vite.config.ts`、electron-builder 配置、`scripts/` | 原 Electron 主进程/渲染进程编译、打包和图标处理 | 当前仓库改用 npm/Vite、Tauri CLI 和 Rust bundle |
-| 发布与签名 | 原始 `.github/workflows/`、`signpath/`、`build/installer.nsh` | 原 Electron Release 三平台构建、SignPath 签名和 NSIS | 当前已迁移为 Tauri 三平台 CI/Release；Tauri 签名/notarization 待后续配置 |
+| 发布与签名 | 原始 `.github/workflows/`、`signpath/`、`build/installer.nsh` | 原 Electron Release 三平台构建、SignPath 签名和 NSIS | 当前 Tauri Release 仅构建 Windows/Linux；macOS 仅 CI 检查，Tauri 签名待后续配置 |
 
 ## 三、原始技术栈（迁移基线）
 
@@ -253,19 +253,20 @@
 
 - [x] 使用 `npm run tauri dev/build` 替代 Electron 开发和构建入口。
 - [x] 替换 electron-builder 产物与图标配置。
-- [x] 配置 Windows NSIS、Linux AppImage 和 macOS DMG bundle。
+- [x] 配置 Windows NSIS、Linux AppImage bundle；不生成 macOS Release 产物。
 - [x] 迁移 GitHub Actions 构建与发布流程；Tauri 签名暂不迁移，旧 Electron SignPath 产物流程不适用。
 - [x] 更新 README 的构建、平台依赖、CI 与 Release 说明。
 
 ### GitHub Actions 实施明细
 
 - [x] `.github/workflows/ci.yml`：PR、main 更新与手动触发；三平台执行 `npm ci`、前端 build、`cargo check`、`cargo test`。
-- [x] `.github/workflows/release.yml`：tag 触发三平台 bundle，聚合工件并生成 GitHub Release；手动触发只构建，不发布 Release。
+- [x] `.github/workflows/release.yml`：推送版本 tag 时构建 Windows NSIS 和 Linux AppImage，聚合产物并创建/更新同名 GitHub Release；不构建 macOS bundle。
+- [x] macOS runner 只保留 CI 检查，不生成或上传 macOS 安装包。
 - [x] 发布 tag 与 npm、Cargo、Tauri 配置版本不一致时提前失败，避免生成错误版本标记的安装包。
 - [x] 使用 `setup-node` npm 缓存和 `Swatinem/rust-cache` Cargo/target 缓存；JS 与 Rust 均依据锁文件安装/构建。
 - [x] Linux workflow 安装 WebKitGTK 4.1、GTK/AppIndicator、OpenSSL、librsvg、patchelf 等原生依赖；Windows 使用原生 MSVC runner 而非 Electron 或 cargo-xwin 交叉打包。
 - [ ] GitHub 实际 workflow 尚未运行；需等推送分支/PR 或 tag 后核验 hosted runner、bundle 上传与 Release 行为。
-- [ ] Tauri 代码签名与 macOS notarization 尚未配置。
+- [ ] Tauri Windows 代码签名尚未配置。
 
 ### 阶段 8：完整验证
 

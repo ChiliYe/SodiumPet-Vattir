@@ -27,9 +27,6 @@ jobs:
           - os: ubuntu-latest
             platform: linux-x64
             bundles: appimage
-          - os: macos-latest
-            platform: macos
-            bundles: dmg
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out source
@@ -123,5 +120,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: release-assets/**/*
+          tag_name: ${{ github.ref_name }}
           fail_on_unmatched_files: true
           generate_release_notes: true

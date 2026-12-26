@@ -27,3 +27,6 @@ release/shot-*.png
 # Vattir / Tauri
 /src-tauri/target/
 /dist/
+
+#vim session
+/**/*.vim

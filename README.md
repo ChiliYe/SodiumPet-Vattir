@@ -101,9 +101,9 @@ npm run tauri -- build  # 按当前主机平台构建 Tauri bundle
 
 - Windows：Windows GitHub-hosted runner、MSVC 工具链、WebView2 和 NSIS；CI 使用原生 Windows runner，不需要 `cargo-xwin`。
 - Linux：GTK 3、WebKitGTK 4.1、OpenSSL、AppIndicator、librsvg、`libxdo`、`patchelf` 等开发依赖；CI workflow 会安装对应的系统包。
-- macOS：macOS runner 自带的 Xcode 命令行工具；CI 生成 runner 原生架构的 DMG，不承诺 universal binary。
+- macOS：CI 保留前端与 Rust 检查，但不生成或发布 macOS 安装包。
 
-PR 和 `main` 分支运行三平台前端构建、Rust 检查与 Rust 测试。推送 `v*` tag 会在各平台原生 runner 构建 Windows NSIS、Linux AppImage 和 macOS DMG，并附加到 GitHub Release。也可在 Actions 手动运行发布工作流构建所选分支或输入的 tag；手动运行不会创建 Release。
+PR 和 `main` 分支在 Ubuntu、Windows、macOS 运行前端构建、Rust 检查与 Rust 测试。推送与项目版本匹配的 `v*` tag 会构建 Windows NSIS 和 Linux AppImage，随后创建/更新同名 GitHub Release 并上传这两种产物。也可在 Actions 手动运行发布工作流构建所选分支或输入的 tag；手动运行只上传 Actions artifact，不创建或更新 Release。
 
 ## 目录结构
 
@@ -141,8 +141,8 @@ src/public/     前端静态资源、皮肤、贴纸和 Live2D Core
 
 工作流位于 [`.github/workflows/`](.github/workflows/)：
 
-- `ci.yml`：在 PR、`main` 更新及手动触发时，使用 Ubuntu、Windows、macOS runner 构建前端并运行 Rust 检查/测试。
-- `release.yml`：推送 `v*` tag 时分别使用各平台原生 runner 构建并发布 Windows NSIS、Linux AppImage、macOS DMG；Actions 缓存 npm 与 Cargo 构建依赖。
+- `ci.yml`：在 PR、`main` 更新及手动触发时，使用 Ubuntu、Windows、macOS runner 构建前端并运行 Rust 检查/测试；macOS 仅做检查，不产出安装包。
+- `release.yml`：推送 `v*` tag 时使用 Windows、Linux 原生 runner 构建 NSIS 和 AppImage，创建/更新对应 GitHub Release 并上传产物；不构建 macOS bundle。Actions 缓存 npm 与 Cargo 构建依赖。
 - Release tag 去掉 `v` 后必须与 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 的版本一致。
 - 旧 Electron 的 SignPath/`rcedit`/zip 签名流程未迁入：它依赖 Electron 解压目录和打包脚本，与当前 Tauri bundle 产物不兼容；Tauri 产物签名尚未配置。
 
@@ -167,10 +167,9 @@ npm run build
 
 npm run tauri -- build --bundles nsis      # Windows NSIS（推荐 Windows 原生 runner）
 npm run tauri -- build --bundles appimage  # Linux AppImage（需 Linux Tauri 系统依赖）
-npm run tauri -- build --bundles dmg       # macOS DMG（需 macOS/Xcode）
 ```
 
-打 tag（如 `v0.2.5`）推送到 GitHub 会触发 `.github/workflows/release.yml`，自动构建三平台产物并附到 Release。交叉编译受 Tauri/平台 SDK 限制；本地跨平台打包优先在目标操作系统执行，CI 已为各平台使用原生 runner。
+打 tag（如 `v0.2.5`）推送到 GitHub 会触发 `.github/workflows/release.yml`，自动构建 Windows 和 Linux 产物并附到同名 GitHub Release；当前不生成 macOS 安装包。交叉编译受 Tauri/平台 SDK 限制；本地跨平台打包优先在目标操作系统执行，CI 已为各平台使用原生 runner。
 
 > Linux 桌面（尤其 Wayland 透明窗口、KWin 全局光标）建议优先使用社区移植版：
 > <https://git.hinomori-minori.com/deepseek/SodiumPet>
